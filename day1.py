@@ -1,6 +1,6 @@
 import decimal
 
-# 弱类型语言直接声明
+# python是强类型+动态类型
 a = 1
 b = "x"
 # 变量的类型在运行时动态决定的
@@ -66,8 +66,8 @@ print(['a','b','c'][0])
 print("abc"[0])
 
 # 字符串不可变
-str = "abc"
-# str[0] = 'a' 这里会报错TypeError
+s = "abc"
+# s[0] = 'a' 这里会报错TypeError
 
 # list 有序 可变集合
 l = [1,2,3]
@@ -121,8 +121,6 @@ def add(item, list2 = None):
 a = [1,2]
 b = [1,2]
 print(a == b) # True
-print(a is b) # False
-# 如果a、b是不可变类型，那么a==b时a is b
 
 # 判断None用is
 c = None
