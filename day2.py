@@ -102,6 +102,7 @@ class Student:
     age: int
 
 def study():
+    """docstring 函数第一行说明用途参数返回值"""
     f(1)  # 1 2 () {}
     f(1, 3)  # 1 3 () {}
     f(1, 3, 4, 5)  # 1 3 (4, 5) {}
@@ -154,14 +155,15 @@ def study():
     finally:
         log.info("处理结束")
 
-    """docstring 函数第一行说明用途参数返回值"""
-
 
 
 if __name__ == "__main__":
     review()
     study()
     # python day2.py test.json stats.json
+    if len(sys.argv) != 3:
+        print("用法：python day2.py <input.json> <output.json>")
+        sys.exit(1)
     input_file = sys.argv[1]
     output_file = sys.argv[2]
     log = logging.getLogger(__name__)
@@ -171,12 +173,12 @@ if __name__ == "__main__":
             log.info("read file data : %s", ori_data)
         data = ori_data["users"]
         total_people = len(data)
-        arg_age = 0
+        total_age = 0
         city_people = {}
         for u in data:
-            arg_age += u["age"]
+            total_age += u["age"]
             city_people[u["city"]] = city_people.get(u["city"], 0) + 1
-        res = (total_people, arg_age / total_people, city_people)
+        res = {"total": total_people, "avg_age": round(total_age / max(total_people, 1), 2), "cities": city_people}
         with open(output_file, "w", encoding="utf-8") as file:
             json.dump(res, file, ensure_ascii=False, indent=2)
             log.info("write file")
