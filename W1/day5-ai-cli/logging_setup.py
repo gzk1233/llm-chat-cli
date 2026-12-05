@@ -1,5 +1,7 @@
-import logging, os
+import logging
+from pathlib import Path
 
+BASE = Path(__file__).resolve().parent
 
 # logging.basicConfig(level=logging.INFO, format="...")
 # 问题；basicConfig 只在「root 还没有 handler」的时候生效
@@ -16,8 +18,9 @@ def setup_logging(verbose: bool = False) -> None:
     screen.setFormatter(fmt)
 
     # 日志文件
-    os.makedirs("logs", exist_ok=True) # 创建目录，目录已经存在也不报错
-    file = logging.FileHandler("logs/ai-cli.log", encoding="utf-8")
+    log_dir = BASE / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    file = logging.FileHandler(log_dir / "ai-cli.log", encoding="utf-8")
     file.setLevel(logging.DEBUG) # 文件全都要
     file.setFormatter(fmt)
 

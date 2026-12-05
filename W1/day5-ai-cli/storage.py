@@ -4,7 +4,8 @@ from pathlib import Path
 from json import JSONDecodeError
 
 log = logging.getLogger(__name__)
-DATA = Path("data")  # 表示项目里data这个文件夹的路径对象
+BASE = Path(__file__).resolve().parent # __file__是这个文件本身的相对路径，resolve()是变成绝对路径
+DATA = BASE / "data"
 MAX_TURNS = 10  # 一问一答算一轮
 
 

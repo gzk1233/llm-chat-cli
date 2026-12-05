@@ -6,7 +6,7 @@ import config
 
 from logging_setup import setup_logging
 from llm import LLMClient, UpstreamError
-from prompts import SYSTEM_PROMPT, SCHEMA, build_json_messages, validate
+from prompts import SYSTEM_PROMPT, build_json_messages, validate
 
 log = logging.getLogger(__name__)
 
@@ -118,4 +118,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main()) # SystemExit正常终止，附带退出码
