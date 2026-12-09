@@ -26,7 +26,7 @@ def split_sentences(text: str) -> list[str]:
     缺点：正文里的英文缩写、小数点会被误伤。
     """
     # rf: raw + fstring     raw原始字符串，不转义\
-    # ?<= 在分隔之后，不会吃掉分隔符，而是把分隔符留在前面的那一段里
+    # (?<=...) 在分隔之后，不会吃掉分隔符，而是把分隔符留在前面的那一段里
     parts = re.split(rf"(?<=[{SENT_END}])", text)
     return [p.strip() for p in parts if p.strip()]
 
