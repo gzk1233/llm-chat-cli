@@ -6,8 +6,8 @@
 import json
 from pathlib import Path
 
-from chunk import split_sentences
-from parse import load
+from W2.day8.chunk import split_sentences
+from W2.day8.parse import load
 
 QUESTIONS = [
     {"q": "人工智能这个概念是哪一年、在什么会议上被正式提出的？",
