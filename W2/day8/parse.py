@@ -50,6 +50,35 @@ def to_text(pages: list[tuple[int, str]]) -> str:
         pieces.extend(clean_lines(raw))
     return "".join(pieces)
 
+def page_at(bounds: list[tuple[int, int]], start: int):
+    page = None
+    for pno, pos in bounds:
+        if start >= pos:
+            page = pno
+        else:
+            break
+    return page
+
+def get_chunk_pages(chunks: list[str], overlap: int, pages: list[tuple[int, str]])-> list[int]:
+    """拿到每一块的页数"""
+    bounds = []
+    full = ""
+    for pno,page in pages:
+        bounds.append((pno,len(full)))
+        full += to_text([(pno, page)])
+    pos = 0
+    chunk_pages = []
+    for c in chunks:
+        over = overlap
+        if pos == 0:
+            over = 0
+        start = full.find(c[over:], pos) # 从pos开始往后搜索，找到文本c["text"]，返回下标
+        if start == -1:
+            raise ValueError(f"块在全文里找不到，前 40 字：{c[:40]}")
+        pos = start + len(c[over:])
+        chunk_pages.append(page_at(bounds, start))
+    return chunk_pages
+
 
 def load(pdf_path: Path) -> tuple[list[tuple[int, str]], str]:
     """读 + 洗，一次拿到「原始页」和「干净全文」。"""

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from chunk import chunk_by_sentence, chunk_fixed, stats
 from eval_20q import QUESTIONS, check_targets, evaluate
-from parse import load
+from parse import load, get_chunk_pages
 
 # 方式、size、overlap
 CONFIGS = [
@@ -27,7 +27,7 @@ def build(text: str, strategy: str, size: int, overlap: int) -> list[str]:
 def main() -> None:
     base = Path(__file__).parent
     # 解析、清洗原文
-    _, text = load(base / "corpus" / "caict_2018.pdf")
+    pages, text = load(base / "corpus" / "caict_2018.pdf")
 
     # 校验测评集是否合规
     problems = check_targets(text)
@@ -67,13 +67,18 @@ def main() -> None:
 
     # 交付物一：100 块量级的切块结果（定长 300，110 块）
     with (base / "chunks_100.jsonl").open("w", encoding="utf-8") as f:
-        for i, c in enumerate(chunk_fixed(text, 300, 0), start=1):
-            f.write(json.dumps({"id": i, "text": c, "chars": len(c)}, ensure_ascii=False) + "\n")
+        size = 300
+        overlap = 0
+        chunks = chunk_fixed(text, size, overlap)
+        chunk_pages = get_chunk_pages(chunks, overlap, pages)
+        for i, c in enumerate(chunks, start=1):
+            f.write(json.dumps({"id": i, "text": c, "chars": len(c), "page": chunk_pages[i-1]}, ensure_ascii=False) + "\n")
 
     # 交付物二：评测后的推荐配置（按句 600，58 块）
     with (base / "chunks_best.jsonl").open("w", encoding="utf-8") as f:
+        chunk_pages = get_chunk_pages(best_chunks, best_overlap, pages)
         for i, c in enumerate(best_chunks, start=1):
-            f.write(json.dumps({"id": i, "text": c, "chars": len(c)}, ensure_ascii=False) + "\n")
+            f.write(json.dumps({"id": i, "text": c, "chars": len(c), "page": chunk_pages[i-1]}, ensure_ascii=False) + "\n")
 
     print(report)
     print()

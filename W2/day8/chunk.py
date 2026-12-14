@@ -42,6 +42,10 @@ def chunk_by_sentence(text: str, size: int = 300, overlap: int = 0) -> list[str]
     for sent in sentences:
         # 处理超长单句
         if len(sent) > size:
+            if buf:
+                chunks.append("".join(buf))
+                buf = []
+                length = 0
             for i in range(0, len(sent), size):
                 chunks.append(sent[i:i + size])
             continue
