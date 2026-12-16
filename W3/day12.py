@@ -50,11 +50,12 @@ def search(conn: sqlite3.Connection, qvec: np.ndarray, k: int = 3,doc_id: str | 
     scored = []
     for cid, did, page, text, blob in rows:
         # 向量转回float32，接着矩阵乘法算相似度
-        vec = np.frombuffer(blob, dtype = np.float32)
+        vec = np.frombuffer(blob, dtype = np.float32)   
         scored.append((float(vec @ qvec), {"id": cid, "doc_id": did, "page": page, "text": text}))
     scored.sort(key=lambda x: x[0], reverse=True)
     return scored[:k]
 
+# random随机生成向量
 def test_run(conn: sqlite3.Connection):
     rng = np.random.default_rng(0)  # 随机数生成器，0是随机种子，固定种子每次运行程序生成的随机数会一样
     mat = rng.normal(size=(len(chunks), 512))  # 生成正态分布随机浮点数，指定矩阵行列数
@@ -68,6 +69,7 @@ def test_run(conn: sqlite3.Connection):
     print("检索耗时: %.4f 秒" % (time.time() - t0), "| top1 分数:", round(hits[0][0], 3))
     print("按文档过滤:", len(search(conn, mat[0], doc_id="不存在的文档")), "条（应为 0）")
 
+# 用bge计算向量
 def real_run(conn: sqlite3.Connection):
     from sentence_transformers import SentenceTransformer
     m = SentenceTransformer(Path(__file__).parent/ "models" / "bge-small", device="cpu")
