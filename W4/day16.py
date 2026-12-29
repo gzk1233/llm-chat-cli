@@ -6,6 +6,11 @@ from RAG.config.config import load_config
 TICKETS = {"1001": {"status": "处理中", "assignee_id": "u3"},
            "1002": {"status": "已完成", "assignee_id": "u4"}}
 
+USERS = {
+    "u3": {"name": "张三", "phone": "138-0000-0003"},
+    "u4": {"name": "李四", "phone": "138-0000-0004"},
+}
+
 TOOLS_SCHEMA = [{
     "type": "function",  # 告诉 API 这是一个普通函数工具
     "function": {
@@ -20,20 +25,41 @@ TOOLS_SCHEMA = [{
             "additionalProperties": False  # 不允许多余字段
         }
     }
-}]
-
+},
+    {
+        "type": "function",
+        "function": {
+            "name": "get_user",
+            "description": "需要负责人联系方式时调用",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "user_id": {"type": "string", "minLength": 1, "maxLength": 32, "description": "负责人 id，例如 u3"}
+                },
+                "required": ["user_id"],
+                "additionalProperties": False
+            }
+        }
+    }
+]
 
 class TicketArgs(BaseModel):
     ticket_id: str = Field(min_length=1, max_length=32)
 
-
 def get_ticket_status(ticket_id: str) -> dict:
     return TICKETS.get(ticket_id, {"error": "工单不存在"})
 
+class UserArgs(BaseModel):
+    user_id: str = Field(min_length=1, max_length=32)
+
+def get_user(user_id: str) -> dict:
+    return USERS.get(user_id, {"error": "用户不存在"})
 
 # 函数名 映射 “参数模型 + 函数”
-TOOLS = {"get_ticket_status": (TicketArgs, get_ticket_status)}
-
+TOOLS = {
+    "get_ticket_status": (TicketArgs, get_ticket_status),
+    "get_user": (UserArgs, get_user),
+}
 
 def execute_tool(name: str, arguments_json: str) -> dict:
     """校验模型请求的工具名和参数；通过后才执行函数。"""
