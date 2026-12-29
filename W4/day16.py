@@ -1,8 +1,5 @@
 import json
-
-from pydantic import BaseModel, Field
-from pydantic_core._pydantic_core import ValidationError
-
+from pydantic import BaseModel, Field, ValidationError
 from RAG.clients.llm import LLMClient
 from RAG.config.config import load_config
 
@@ -17,7 +14,7 @@ TOOLS_SCHEMA = [{
         "parameters": {  # 参数信息
             "type": "object",
             "properties": {
-                "ticket_id": {"type": "string", "description": "工单号，例如 1001"}
+                "ticket_id": {"type": "string", "minLength": 1, "maxLength": 32,"description": "工单号，例如 1001"}
             },
             "required": ["ticket_id"],
             "additionalProperties": False  # 不允许多余字段
@@ -36,8 +33,6 @@ def get_ticket_status(ticket_id: str) -> dict:
 
 # 函数名 映射 “参数模型 + 函数”
 TOOLS = {"get_ticket_status": (TicketArgs, get_ticket_status)}
-
-ERROR = {"error": "function error"}
 
 
 def execute_tool(name: str, arguments_json: str) -> dict:
@@ -87,6 +82,8 @@ def run_turn(client: LLMClient, question: str) -> dict:
             }
         )
     final = client.chat_message(messages, TOOLS_SCHEMA)
+    if final.get("tool_calls"):
+        print("模型还想调用工具")
     print("[2] 模型最终返回：", json.dumps(final, ensure_ascii=False))
     return {"answer": final.get("content"), "tool_results": tool_results}
 
