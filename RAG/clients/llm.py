@@ -83,3 +83,10 @@ class LLMClient:
             body["temperature"] = 0
         resp = self._post(body, stream=False)
         return resp.json()["choices"][0]["message"]["content"]
+
+    def chat_message(self, messages, tools=None):
+        body = {"model": self.cfg.model, "messages": messages, "stream": False}
+        if tools:
+            body["tools"] = tools
+        resp = self._post(body, stream=False)
+        return resp.json()["choices"][0]["message"]
